@@ -1,4 +1,4 @@
-import { getAllPosts } from "$lib/posts.js";
+import { getAllJournals } from "$lib/posts.js";
 
 const SITE_URL = "https://kaipereira.com";
 
