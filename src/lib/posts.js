@@ -62,13 +62,16 @@ function parseMarkdown(raw, filepath) {
 	const folder = parts.at(-2);
 
 	const isMain = filename === "main.md";
+	const slug = isMain ? folder : filename.replace(".md", "");
+	const section = data.type === "project" ? "projects" : "journal";
 
 	return {
 		filepath,
 		filename,
 		folder,
 		isMain,
-		slug: isMain ? folder : filename.replace(".md", ""),
+		slug,
+		path: `/${section}/${slug}`,
 		metadata: data,
 		content: marked(content, {
 			walkTokens: (token) => {
@@ -89,6 +92,11 @@ export function getAllJournals() {
 export function getAllProjects() {
 	return posts
 		.filter(post => !post.metadata.disabled && post.metadata.date && post.metadata.title && post.metadata.type == "project")
+		.sort((a, b) => new Date(b.metadata.date) - new Date(a.metadata.date));
+}
+
+export function getAllWriting() {
+	return [...getAllJournals(), ...getAllProjects()]
 		.sort((a, b) => new Date(b.metadata.date) - new Date(a.metadata.date));
 }
 

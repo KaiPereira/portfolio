@@ -1,9 +1,9 @@
-import { getAllJournals } from "$lib/posts.js";
+import { getAllWriting } from "$lib/posts.js";
 
 const SITE_URL = "https://kaipereira.com";
 
 export async function GET() {
-	const posts = getAllPosts();
+	const posts = getAllWriting();
 
 	const toAtomDate = (d) => new Date(d).toISOString();
 	const escapeHtml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -14,10 +14,10 @@ export async function GET() {
 
 	const xml = `<?xml version="1.0" encoding="UTF-8"?>
 		<feed xmlns="http://www.w3.org/2005/Atom">
-			<title>Kai Pereira's Journal</title>
+			<title>Kai Pereira's Projects</title>
 			<id>https://kaipereira.com/</id>
 			<link rel="alternate" href="https://kaipereira.com/"/>
-			<link rel="self" href="https://kaipereira.com/journal/feed.xml"/>
+			<link rel="self" href="https://kaipereira.com/journal/feed.atom"/>
 			<updated>${toAtomDate(updated)}</updated>
 			<author>
 				<name>Kai Pereira</name>
@@ -25,8 +25,8 @@ export async function GET() {
 			${posts.map((post) => `
 				<entry>
 					<title>${post.metadata.title}</title>
-					<link rel="alternate" type="text/html" href="${SITE_URL}/journal/${post.slug}"/>
-					<id>${SITE_URL}/journal/${post.slug}</id>
+					<link rel="alternate" type="text/html" href="${SITE_URL}${post.path}"/>
+					<id>${SITE_URL}${post.path}</id>
 					<published>${toAtomDate(post.metadata.date)}</published>
 					<updated>${toAtomDate(post.metadata.date)}</updated>
 					<content type="html">${
