@@ -1,7 +1,7 @@
-import { getAllPosts } from "$lib/posts";
+import { getAllJournals } from "$lib/posts";
 
 export function load() {
 	return {
-		posts: getAllPosts()
+		posts: getAllJournals()
 	};
 }

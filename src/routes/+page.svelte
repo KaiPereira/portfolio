@@ -18,15 +18,6 @@
 	{@html `<script type="application/ld+json">${jsonLd}</script>`}
 </svelte:head>
 
-<div class="flex justify-between mb-4 border-b-1 pb-2">
-	<div class="flex gap-10">
-		<a href="/">Home</a>
-		<a href="/journal">Journal</a>
-	</div>
-
-	Last Updated: { data.lastUpdated }
-</div>
-
 <main>
 	{@html data.readmeHTML}
 </main>

@@ -26,8 +26,6 @@
 	{@html `<script type="application/ld+json">${jsonLd}</script>`}
 </svelte:head>
 
-<a href="/journal">[back to my journal]</a>
-
 {#if post.isMain}
 	<h1>{post.metadata.title}</h1>
 	<p>{post.metadata.description}</p>

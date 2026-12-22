@@ -2,6 +2,7 @@
 title: Making a solar-powered LoRaWAN weather station from scratch
 date: "2026-10-04"
 description: This is my entire journey of making my own solar-powered, low-power, STM32 LoRaWAN weather station from scratch for compiling fun data for my website
+type: "journal"
 disabled: true
 ---
 # Making a solar-powered LoRaWAN weather station

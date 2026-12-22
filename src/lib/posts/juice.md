@@ -2,6 +2,7 @@
 title: Running a Hacker Cafe in China
 date: "2025-11-11"
 description: After spending 2 months building games, I was invited to Shanghai, China to run a hacker cafe where we served juice, showcased our games, and messed around!
+type: "journal"
 ---
 # Running a Hacker Cafe in China
 
