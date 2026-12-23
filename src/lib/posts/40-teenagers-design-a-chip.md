@@ -6,19 +6,19 @@ type: "project"
 ---
 # 40 Teenagers Design a Chip
 
-![A render of our chip](images/Group%207(5).webp)
+![A render of our chip](images/chip-render.webp)
 
 The cost of manufacturing chips has gone down significantly for hobbyists with the introduction of the open source PDKs for GF180MCU and SKY130A. Tiny Tapeout will manufacture individual chips alongside a devkit for a couple hundred dollars, but at the scale of impacting hundreds of teenagers, that's economically infeasible.
 
 Introducing [Wafer.Space](https://wafer.space/)! We can get 1000 chips fabricated for $3,500 - $9,500 (only $3.5 to $9.5 per chip!!!) depending on how large you want your chip to be and then we can just make our own custom devkit to use the chip on. But the problem is that you can only have one person's design on this chip, right?
 
-![Photo of the Tiny Tapeout devkit](images/Pasted%20image%2020261218105311.webp)
+![Photo of the Tiny Tapeout devkit](images/tiny-tapeout-devkit.webp)
 
 *Example of the Tiny Tapeout devkit with the die wire-bonded onto the COB (chip on board) breakout.*
 
 Well we can actually separate the usable area of the chip into 160 "tiles" that get multiplexed to the IO pins. We then give each person one, or many tiles (for more complex projects) and then a few configurable control pins choose which design is using the IO pins at any moment. 
 
-![Render of the individualized chip tiles on the shared chip](images/Pasted%20image%2020261221104637.webp)
+![Render of the individualized chip tiles on the shared chip](images/chip-tiles.webp)
 
 So after building off of the Tiny Tapeout architecture and workflows, we've created our first multi-project chip, made entirely by teenagers at Hack Club. The projects on this chip range from ternary CPU implementations to little VGA games and it's being manufactured as we speak!
 
@@ -28,7 +28,7 @@ Everyone who wanted a spot on the chip needed to follow a specific template so t
 
 Tiny Tapeout then takes this farther and has open sourced workflows and templates that make it dead easy to generate our physical chip designs with all of our physical logic gates from a design written in an HDL (hardware description language), which lets you declare the structure, behavior and timing of digital circuits. Pretty cool right :D 
 
-![Visualization of the logic gates on a VGA clock submission](images/Pasted%20image%2020261218012814.webp)
+![Visualization of the logic gates on a VGA clock submission](images/vga-clock-gates.webp)
 
 This is an example of one tile for a VGA clock design. Each of these colors represents a different layer of the chip and together, form all of the logic gates of our chip! The smaller square shows the cross-section of all the logic gates in one small area. If you have some spare time, I'd highly suggest [learning how to draw your own logic gates](https://tinytapeout.com/siliwiz/resistors/), it's super cool!!
 
@@ -136,7 +136,7 @@ Now you're probably thinking that you can't just visually stare at the logic gat
 
 The behavior of our chip is driven by the logic architecture, clock signals and external inputs, so we analyze the waveforms to make sure everything's working correctly.
 
-![Waveforms of the VGA clock design](images/Pasted%20image%2020261218115628.webp)
+![Waveforms of the VGA clock design](images/vga-clock-waveforms.webp)
 
 *Some of the waveforms of [Clément's VGA clock](https://futuristic-vga-clock-on-asic.vercel.app), pretty cool huh*
 
@@ -154,7 +154,7 @@ Hardening encompasses a couple key steps:
 - **Routing**, which connects all of the logic gates on the metal layers
 - **Signoff and tapeout**, which runs the design rules and other checks to ensure it's manufacturable and follows the rules from the foundry, checks the timing models and then finally exports your chip as a GDS file which the foundry uses to manufacture your chip
 
-![Hardened design of a VGA playback ASIC](images/Pasted%20image%2020261222180201.webp)
+![Hardened design of a VGA playback ASIC](images/vga-playback-hardened.webp)
 
 *Example of the GDS of a [project from Arca](https://arcaege.dev/2026/12/05/vga-playback-asic.html) that plays videos from SPI flash onto a VGA display*
 
@@ -168,7 +168,7 @@ To avoid these problems, we use an FPGA or field programmable gate array that ha
 
 I sent everyone who made a design an Icepi Zero because it's a very good board for the price and also made by a fellow Hack Clubber.
 
-![Photo of the VGA clock being tested in real life on an FPGA](images/Pasted%20image%2020261218121059.webp)
+![Photo of the VGA clock being tested in real life on an FPGA](images/vga-clock-fpga.webp)
 
 If you used a microcontroller to drive this display, it would run one instruction after another and send out a new pixel about 25 million times per second (25.175 MHz for this design) while keeping timing, but on the FPGA/on real hardware, there's no code running, or image stored anywhere, the color of the pixels is just figured out by the logic as the screen needs it.
 
@@ -531,9 +531,9 @@ The Tiny Tapeout multiplexer repository contains [docs](https://github.com/TinyT
 - The mux units which run horizontally along the chip and connect up the individual designs
 - The controller which is used to select the address of the current design in use
 
-![Diagram of the Tiny Tapeout mux](images/Pasted%20image%2020261221114423.webp)
+![Diagram of the Tiny Tapeout mux](images/tiny-tapeout-mux.webp)
 
-![Pins of the Tiny Tapeout mux controller](images/Pasted%20image%2020261221114519.webp)
+![Pins of the Tiny Tapeout mux controller](images/mux-controller-pins.webp)
 
 - `ena` just enables/disables the entire mux
 - `sel_rst_n` resets the address counter back to 0
@@ -545,7 +545,7 @@ To actually add your own chip design, you simply make a PR to the projects/tt_um
 
 And then finally, once your entire chip has its GDS built, you can upload your design to the Wafer.Space platform and it'll run a lengthy final check to make sure everything is okay to be sent to the foundry. It automatically binds the settings to your purchased slot and injects all the assigned info. 
 
-![Screenshot of the build process on platform.wafer.space](images/Pasted%20image%2020261222183352.webp)
+![Screenshot of the build process on platform.wafer.space](images/wafer-space-build.webp)
 
 *It took me 3 tries to pass the design check, and each check took about 2 hours :D*
 
