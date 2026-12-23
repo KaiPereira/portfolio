@@ -1,32 +1,34 @@
 ---
 title: "40 Teenagers Design a Chip"
 date: "2026-12-16"
-description: "I recently organized the fabrication of the first teenager only, multi-project chip through Wafer.Space with 40 different designs!"
+description: "I recently organized the fabrication of the first teenager only, multi-project chip through Wafer.Space with 40 unique designs!"
 type: "project"
 ---
 # 40 Teenagers Design a Chip
 
-![](images/Group%207(5).png)
+![](images/Group%207(5).webp)
 
 The cost of manufacturing chips has gone down significantly for hobbyists with the introduction of the open source PDKs for GF180MCU and SKY130A. Tiny Tapeout will manufacture individual chips alongside a devkit for a couple hundred dollars, but at the scale of impacting hundreds of teenagers, that's economically infeasible.
 
 Introducing [Wafer.Space](https://wafer.space/)! We can get 1000 chips fabricated for $3,500 - $9,500 (only $3.5 to $9.5 per chip!!!) depending on how large you want your chip to be and then we can just make our own custom devkit to use the chip on. But the problem is that you can only have one person's design on this chip, right?
 
-![](images/Pasted%20image%2020261218105311.png)
+![](images/Pasted%20image%2020261218105311.webp)
+
+*Example of the Tiny Tapeout devkit with the die wire-bonded onto the COB (chip on board) breakout.*
 
 Well we can actually separate the usable area of the chip into 160 "tiles" that get multiplexed to the IO pins. We then give each person one, or many tiles (for more complex projects) and then a few configurable control pins choose which design is using the IO pins at any moment. 
 
-![](images/Pasted%20image%2020261221104637.png)
+![](images/Pasted%20image%2020261221104637.webp)
 
 So after building off of the Tiny Tapeout architecture and workflows, we've created our first multi-project chip, made entirely by teenagers at Hack Club. The projects on this chip range from ternary CPU implementations to little VGA games and it's being manufactured as we speak!
 
 ## Chip tile template
 
-Everyone who wanted a spot on the chip needed to follow a specific template so that we could take all the individual submissions and then build them into the massive shared chip automatically and efficiently. Our chip uses the open source Global Foundries 180nm PDK (process design kit) which essentially contains all the tools that you need to build chips for this manufacturing process. 
+Everyone who wanted a spot on the chip needed to follow a specific template so that we could take all the individual submissions and then build them into the massive shared chip automatically and efficiently. Our chip uses the open source GlobalFoundries 180nm PDK (process design kit) which essentially contains all the design rules, models and cell libraries needed to manufacture your own chips with this process. 
 
-Tiny Tapeout then takes this farther and has open sourced workflows and templates that make it dead easy to generate our physical chip designs with all of our physical logic gates from an HDL design (hardware description language) which is a programming language that allows you to declare the structure, behavior and timing of digital circuits. Pretty cool right :D 
+Tiny Tapeout then takes this farther and has open sourced workflows and templates that make it dead easy to generate our physical chip designs with all of our physical logic gates from a design written in an HDL (hardware description language), which lets you declare the structure, behavior and timing of digital circuits. Pretty cool right :D 
 
-![](images/Pasted%20image%2020261218012814.png)
+![](images/Pasted%20image%2020261218012814.webp)
 
 This is an example of one tile for a VGA clock design. Each of these colors represents a different layer of the chip and together, form all of the logic gates of our chip! The smaller square shows the cross-section of all the logic gates in one small area. If you have some spare time, I'd highly suggest [learning how to draw your own logic gates](https://tinytapeout.com/siliwiz/resistors/), it's super cool!!
 
@@ -91,11 +93,13 @@ pinout:
 yaml_version: 6
 ```
 
-The clock frequency and amount of tiles you're using are the main important things in the configuration. If you don't have enough tiles, you can't fit all your logic gates in your allotted space and if clock frequency is too high, you'll get setup time violations which results in internal logic failures and then the rest of the config is pretty self-explanatory. 
+The clock frequency and amount of tiles you're using are the main important things in the configuration. If you don't have enough tiles, you can't fit all your logic gates in your allotted space and if your designs clock frequency is too high, you'll get setup time violations which results in internal logic failures and then the rest of the config is pretty self-explanatory. 
+
+Just note that the clock value is meant to declare your intended speed and the speed your chip is actually built and checked for is set by clock_period in src/config.json. 
 
 ## RTL design
 
-Next, you need to actually design your chip using a HDL. Verilog is classically used in the Tiny Tapeout templates and using other languages would mean modifying the workflows they've created which is a hassle for beginners. We call this process, register-transfer level design or RTL!
+Next, you need to actually design your chip using a HDL. Verilog is classically used in the Tiny Tapeout templates because it's easy to use with lots of known documentation and supported by the Tiny Tapeout workflows. We call this process, register-transfer level design or RTL!
 
 The template allows you to access the pins of the chip and then it's pretty straightforward to write your design over it using your chosen hardware description language:
 
@@ -132,7 +136,7 @@ Now you're probably thinking that you can't just visually stare at the logic gat
 
 The behavior of our chip is driven by the logic architecture, clock signals and external inputs, so we analyze the waveforms to make sure everything's working correctly.
 
-![](images/Pasted%20image%2020261218115628.png)
+![](images/Pasted%20image%2020261218115628.webp)
 
 *Some of the waveforms of [Clément's VGA clock](https://futuristic-vga-clock-on-asic.vercel.app), pretty cool huh*
 
@@ -140,17 +144,17 @@ You can analyze these manually by eye but on more complicated chips, you'll want
 
 ## Hardening
 
-Next, we need to convert our RTL design into layout files that are ready to be manufactured by the foundry. Librelane is commonly used by open-source enthusiasts to do so, and it's what Tiny Tapeout uses in their automated workflows.
+Next, we need to convert our RTL design into layout files that are ready to be manufactured by the foundry. LibreLane is commonly used by open-source enthusiasts to do so, and it's what Tiny Tapeout uses in their automated workflows.
 
 Hardening encompasses a couple key steps:
-- **Synthesis**, which converts your HDL (verilog in our case) to real logic gates based off of the Global Foundries 180nm standard cell library in our case
+- **Synthesis**, which converts your HDL (verilog for us) to real logic gates based off of the GlobalFoundries 180nm standard cell library in our case
 - **Floorplanning**, which places down macros (reusable functional blocks for chips like memory and such) and also sets down the die boundaries, pin positions and power grids
 - **Placement** which puts down and finds a spot for all of the logic gates
 - **Clock tree synthesis**, which distributes the clock while managing skew and latency of the signals
 - **Routing**, which connects all of the logic gates on the metal layers
 - **Signoff and tapeout**, which runs the design rules and other checks to ensure it's manufacturable and follows the rules from the foundry, checks the timing models and then finally exports your chip as a GDS file which the foundry uses to manufacture your chip
 
-![](images/Pasted%20image%2020261222180201.png)
+![](images/Pasted%20image%2020261222180201.webp)
 
 *Example of the GDS of a [project from Arca](https://arcaege.dev/2026/12/05/vga-playback-asic.html) that plays videos from SPI flash onto a VGA display*
 
@@ -158,15 +162,15 @@ Every submitted project must have a successfully hardened design and then the mu
 
 ## Physical FPGA verification
 
-You might think that we can just fully emulate chips digitally and have them work, but that's not the case. When your chip gets physically fabricated, the real world speed and electrical behavior of your chip starts to matter and if you didn't take this into account when designing your chip, it can just result in your design not working.
+Now these digital simulations sound great in theory but they abstract away the real physics of silicon that matters a lot once you manufacture your own chips and there's a lot you can accidentally skip over until you test it in real life. 
 
-To avoid these problems, we use an FPGA or field programmable gate array and flash our design onto the board. When programming the FPGA, you're physically rewiring the logic gates inside of the chip so it accurately represents the real-world behavior of your chip. This also means that instead of logic being executed sequentially in code like on an MCU, everything happens in parallel hardware logic, all at once.
+To avoid these problems, we use an FPGA or field programmable gate array that has configurable logic we can rewire into our own designs. So instead of executing instructions sequentially like MCUs, we're responding to the physical signals in real time and can have everything happen in parallel hardware logic all at once. 
 
 I sent everyone who made a design an Icepi Zero because it's a very good board for the price and also made by a fellow Hack Clubber.
 
-![](images/Pasted%20image%2020261218121059.png)
+![](images/Pasted%20image%2020261218121059.webp)
 
-If you used a microcontroller to drive this display, it would run one instruction after another and send out a new pixel about 25 million times per second (25.17 MHz for this design) while keeping timing, but on the FPGA/on real hardware, there's no code running, or image stored anywhere, the color of the pixels is just figured out by the logic as the screen needs it.
+If you used a microcontroller to drive this display, it would run one instruction after another and send out a new pixel about 25 million times per second (25.175 MHz for this design) while keeping timing, but on the FPGA/on real hardware, there's no code running, or image stored anywhere, the color of the pixels is just figured out by the logic as the screen needs it.
 
 You also can't just upload your design directly to the FPGA. You need to create a custom top file that essentially describes how the physical pins on the FPGA match to digitally declared pins in your HDL chip design.
 
@@ -181,36 +185,33 @@ module top (
     output wire [4:0] led
 );
 
-    // Little LED clock to confirm the design is working
-    wire [24:0] clk_count;
-
-    initial begin
-        clk_count = 0;
-    end
+    // Little LED counter to confirm the design is running
+    reg [29:0] clk_count = 0;
 
     always @(posedge clk) clk_count <= clk_count + 1'b1;
 
-    always @(posedge clk_count[24]) led <= led + 1;
-
+    assign led = clk_count[29:25];
 
     wire [7:0] uio_in;
     wire [7:0] uio_out;
 
     assign uio_in[0] = pi_ce0;
     assign uio_in[1] = pi_mosi;
-    assign pi_miso = uio_out[2];
+    assign uio_in[2] = 1'b0;
     assign uio_in[3] = pi_sclk;
     assign uio_in[4] = 1'b0;
     assign uio_in[5] = 1'b1;
     assign uio_in[6] = 1'b0;
     assign uio_in[7] = 1'b0;
 
+    assign pi_miso = uio_out[2];
+
     tt_um_kaipereira_spi_slave dut (
-        .ui_in(),
+        .ui_in(8'b0),
         .uo_out(),
         .uio_in(uio_in),
         .uio_out(uio_out),
-        .uio_oe(), // Leave blank
+        .uio_oe(),
         .ena(button[0]),
         .clk(clk),
         .rst_n(button[1])
@@ -511,7 +512,7 @@ LOCATE COMP "tp[1]" SITE "C8";
 IOBUF  PORT "tp[1]" IO_TYPE=LVCMOS33 PULLMODE=DOWN;
 ```
 
-*Part of the LPF file for the Icepi Zero. You'll notice that the names of the pins declared in the top module match with the signal names in the top file*
+*Part of the LPF file for the Icepi Zero. You'll notice that the signal names here like `clk` and `button[0]` match the port names in our top module*
 
 And then to verify that everything is working properly, you can just use a logic analyzer if you want to see your physical raw waveforms, or make some sort of testing script that'll check the bytes returned, or drive a specific peripheral, etc. For more complicated *analog* designs or better testing, you'll want some more tools like oscilloscopes and such, but we won't get into that. 
 
@@ -530,9 +531,9 @@ The Tiny Tapeout multiplexer repository contains [docs](https://github.com/TinyT
 - The mux units which run horizontally along the chip and connect up the individual designs
 - The controller which is used to select the address of the current design in use
 
-![](images/Pasted%20image%2020261221114423.png)
+![](images/Pasted%20image%2020261221114423.webp)
 
-![](images/Pasted%20image%2020261221114519.png)
+![](images/Pasted%20image%2020261221114519.webp)
 
 - `ena` just enables/disables the entire mux
 - `sel_rst_n` resets the address counter back to 0
@@ -542,17 +543,17 @@ Our chip has 2 unused tiles because some muxes were left out to make room for th
 
 To actually add your own chip design, you simply make a PR to the projects/tt_um_* with your hardened tile design and then the chip will re-build itself using a series of workflows to automatically mux the tile in the most optimal location.
 
-And then finally, once your entire chip has it's GDS built, you can upload your design to the Wafer.Space platform and it'll run a lengthy final check to make sure everything is okay to be sent to the foundry. It automatically binds the settings to your purchased slot and injects all the assigned info. 
+And then finally, once your entire chip has its GDS built, you can upload your design to the Wafer.Space platform and it'll run a lengthy final check to make sure everything is okay to be sent to the foundry. It automatically binds the settings to your purchased slot and injects all the assigned info. 
 
-![](images/Pasted%20image%2020261222183352.png)
+![](images/Pasted%20image%2020261222183352.webp)
 
 *It took me 3 tries to pass the design check, and each check took about 2 hours :D*
 
-And just like that, we've designed our own multi-project chip and sent it off for manufacturing!
+And just like that, we've designed our own multi-project chip and sent it off for manufacturing! We're expecting to receive our chips in Q2 of 2027 and are actively designing the devkit for the COB breakout to reduce the costs of the pricey Tiny Tapeout ones. 
 
 ## Closing remarks
 
- Only a couple thousand people have manufactured their own chips designs, and the fact that we can give so many teenagers the opportunity to do so is beautiful.
+It's not every day that a teenager gets the opportunity and resources to design and manufacture their own chips. So to be able to make this field more accessible for the younger generation fills up my heart and it's been incredible seeing what people have made. 
 
 This really just is the start though, there's so many optimizations and improvements we can make to this program:
 - Support analog designs to allow for more experimental chip designs. 
@@ -560,6 +561,6 @@ This really just is the start though, there's so many optimizations and improvem
 - Automate submission process a bit more because it required a lot of manual review from me
 - Create more resources especially for beginners to get into chip design
 
-I want to see a world where any teenager who's interested in chip design, can design their own chip limited by their own imagination, get it manufactured and receive testing equipment to gain extremely high level engineering skills and also have a creative outlet to make whatever their heart desires. 
+I want to see a world where any teenager who's interested in chip design, can design their own chip limited only by their own imagination, get it manufactured and receive testing equipment to gain extremely high level engineering skills and also have a creative outlet to make whatever their heart desires. 
 
 If you'd like to sponsor our next tapeout, send me an email at kaipereira@hackclub.com and we'll make it happen :D 
