@@ -10,7 +10,7 @@ type: "project"
 
 The cost of manufacturing chips has gone down significantly for hobbyists with the introduction of the open source PDKs for GF180MCU and SKY130A. Tiny Tapeout will manufacture individual chips alongside a devkit for a couple hundred dollars, but at the scale of impacting hundreds of teenagers, that's economically infeasible.
 
-Introducing Wafer.Space! We can get 1000 chips fabricated for $3,500 - $9,500 (only $3.5 to $9.5 per chip!!!) depending on how large you want your chip to be and then we can just make our own custom devkit to use the chip on. But the problem is that you can only have one person's design on this chip, right?
+Introducing [Wafer.Space](https://wafer.space/)! We can get 1000 chips fabricated for $3,500 - $9,500 (only $3.5 to $9.5 per chip!!!) depending on how large you want your chip to be and then we can just make our own custom devkit to use the chip on. But the problem is that you can only have one person's design on this chip, right?
 
 ![](images/Pasted%20image%2020261218105311.png)
 
@@ -134,9 +134,27 @@ The behavior of our chip is driven by the logic architecture, clock signals and 
 
 ![](images/Pasted%20image%2020261218115628.png)
 
-*Some of the waveforms of Clément's VGA clock, pretty cool huh*
+*Some of the waveforms of [Clément's VGA clock](https://futuristic-vga-clock-on-asic.vercel.app), pretty cool huh*
 
 You can analyze these manually by eye but on more complicated chips, you'll want to write tests that assert certain inputs and check the outputs to see if they match using a Python tool called Cocotb.
+
+## Hardening
+
+Next, we need to convert our RTL design into layout files that are ready to be manufactured by the foundry. Librelane is commonly used by open-source enthusiasts to do so, and it's what Tiny Tapeout uses in their automated workflows.
+
+Hardening encompasses a couple key steps:
+- **Synthesis**, which converts your HDL (verilog in our case) to real logic gates based off of the Global Foundries 180nm standard cell library in our case
+- **Floorplanning**, which places down macros (reusable functional blocks for chips like memory and such) and also sets down the die boundaries, pin positions and power grids
+- **Placement** which puts down and finds a spot for all of the logic gates
+- **Clock tree synthesis**, which distributes the clock while managing skew and latency of the signals
+- **Routing**, which connects all of the logic gates on the metal layers
+- **Signoff and tapeout**, which runs the design rules and other checks to ensure it's manufacturable and follows the rules from the foundry, checks the timing models and then finally exports your chip as a GDS file which the foundry uses to manufacture your chip
+
+![](images/Pasted%20image%2020261222180201.png)
+
+*Example of the GDS of a [project from Arca](https://arcaege.dev/2026/12/05/vga-playback-asic.html) that plays videos from SPI flash onto a VGA display*
+
+Every submitted project must have a successfully hardened design and then the multi-project chip will take all of these individually hardened designs and build them together to form the shared chip. 
 
 ## Physical FPGA verification
 
@@ -504,7 +522,7 @@ All of these steps were done by all 40 people who made designs for the chip and 
 Tiny Tapeout graciously [open-sources the chip multiplexer](https://github.com/TinyTapeout/tt-multiplexer) which is what we've forked for this chip. The multiplexer has the following features:
 - The mux grid is 20 muxes * 8 tiles which is 160 tiles
 - 6 of those muxes don't have a design mux. 4 of them are for analog designs and 2 are for larger designs to grow into
-- So with this in mind, you can have a max of 112 different designs with some extra space reserved for analog and larger designs
+- So with this in mind, you can have a max of 112 unique designs with some extra space reserved for analog and larger designs
 - There's 2 tiles reserved for the factory test and chip ROM (holds permanent data/instructions that persists even when power is turned off)
 
 The Tiny Tapeout multiplexer repository contains [docs](https://github.com/TinyTapeout/tt-multiplexer/blob/main/docs/INFO.md) that goes nicely over how the multiplexer works for SKY130A which mostly applies to GF180MCU. It essentially just has 3 parts though:
@@ -522,9 +540,19 @@ The Tiny Tapeout multiplexer repository contains [docs](https://github.com/TinyT
 
 Our chip has 2 unused tiles because some muxes were left out to make room for the large 4-row designs so they physically cannot have a design. See if you can spot them on the chip :) There's also 7 tiles that I turned into art to thank our sponsor DeepAI and make the chip Hack Club branded for fun! 
 
+To actually add your own chip design, you simply make a PR to the projects/tt_um_* with your hardened tile design and then the chip will re-build itself using a series of workflows to automatically mux the tile in the most optimal location.
+
+And then finally, once your entire chip has it's GDS built, you can upload your design to the Wafer.Space platform and it'll run a lengthy final check to make sure everything is okay to be sent to the foundry. It automatically binds the settings to your purchased slot and injects all the assigned info. 
+
+![](images/Pasted%20image%2020261222183352.png)
+
+*It took me 3 tries to pass the design check, and each check took about 2 hours :D*
+
+And just like that, we've designed our own multi-project chip and sent it off for manufacturing!
+
 ## Closing remarks
 
- Mere thousands have actually manufactured their own chips designs, and the fact that we can give so many teenagers the opportunity to do so is beautiful.
+ Only a couple thousand people have manufactured their own chips designs, and the fact that we can give so many teenagers the opportunity to do so is beautiful.
 
 This really just is the start though, there's so many optimizations and improvements we can make to this program:
 - Support analog designs to allow for more experimental chip designs. 
