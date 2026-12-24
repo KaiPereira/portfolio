@@ -73,3 +73,9 @@ a.no-hover:hover {
 		image-rendering: pixelated;
 	}
 }
+
+.cad-interactive-container {
+	position: absolute;
+	top: 0;
+	left: 0;
+}
